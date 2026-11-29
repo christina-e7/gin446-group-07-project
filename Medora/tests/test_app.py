@@ -3,6 +3,7 @@ from app import app, init
 
 TEST_PASSWORD = 'LocalTestOnly123!'
 
+# Create an isolated temporary database and Flask test client for each test.
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv('DEMO_MODE', '1')
@@ -12,6 +13,7 @@ def client(tmp_path, monkeypatch):
         init()
     return app.test_client()
 
+# Test helper: obtain the CSRF token and submit a demo login.
 def login(c, email):
     c.get('/login')
     with c.session_transaction() as s:
@@ -22,6 +24,7 @@ def login(c, email):
         'password': TEST_PASSWORD
     }, follow_redirects=True)
 
+# Verify that a patient cannot create staff or submit a booking without a CSRF token.
 def test_roles(client):
     assert login(client, 'patient@medora.test').status_code == 200
     with client.session_transaction() as s:
@@ -29,6 +32,7 @@ def test_roles(client):
     assert client.post('/staff', data={'csrf': token}).status_code == 403
     assert client.post('/book', data={}).status_code == 400
 
+# Book the same slot twice and verify that only one appointment exists.
 def test_booking(client):
     login(client, 'patient@medora.test')
     from app import db
@@ -42,11 +46,13 @@ def test_booking(client):
     for _ in range(2):
         client.post('/book', data={'csrf': token, 'slot': slot})
     assert len(client.get('/api/appointments').json) == 1
+# Test helper: get the current session's CSRF token.
 def csrf(client):
     client.get('/dashboard')
     with client.session_transaction() as session:
         return session['csrf']
 
+# Verify that a second patient cannot cancel the first patient's appointment.
 def test_patient_cannot_edit_other_patient(client):
     from app import db
     login(client, 'patient@medora.test')
@@ -67,6 +73,7 @@ def test_patient_cannot_edit_other_patient(client):
     assert client.post('/appointment/' + str(appointment) + '/status',
                        data={'csrf': token, 'status': 'Cancelled'}).status_code == 403
 
+# Check that older demo cardiologist accounts are updated without duplication.
 def test_demo_email_migration(client):
     from app import db, init
     with app.app_context():
@@ -79,6 +86,7 @@ def test_demo_email_migration(client):
         assert db().execute("SELECT 1 FROM users WHERE email='doctor@medora.test'").fetchone() is None
 
 
+# Verify public pages, required illustrations and the HTTP 404 response.
 def test_public_pages_and_assets(client):
     assert b'Better care.' in client.get('/').data
     assert b'data-password="password"' in client.get('/login').data
@@ -87,11 +95,13 @@ def test_public_pages_and_assets(client):
     missing = client.get('/not-a-real-page')
     assert missing.status_code == 404
 
+# Verify that the patient dashboard includes the doctor illustration.
 def test_booking_ui_elements(client):
     response = login(client, 'patient@medora.test')
     assert b'doctor-heart.svg' in response.data
 
 
+# Test the full workflow: patient books, assistant confirms/checks in, doctor completes consultation.
 def test_clinic_workflow(client):
     from app import db
     login(client, 'patient@medora.test')
