@@ -1,16 +1,20 @@
+// Read the CSRF token and current role from HTML for requests and UI controls.
 const csrf = document.querySelector('meta[name=csrf]')?.content;
 const role = document.querySelector('#role')?.dataset.role;
+// Which status buttons each role may see; Flask also checks permissions on the server.
 const actions = {
   patient: {Booked:['Cancelled'],Confirmed:['Cancelled']},
   assistant: {Booked:['Confirmed','Cancelled'],Confirmed:['Waiting','Cancelled']},
   doctor: {Waiting:['In consultation'],'In consultation':['Completed']},
   admin: {Booked:['Confirmed','Cancelled'],Confirmed:['Waiting','Cancelled'],Waiting:['In consultation'],'In consultation':['Completed']}
 };
+// Store the latest appointments in memory and define active statuses and date helpers.
 let appointments = [];
 const active = ['Booked','Confirmed','Waiting','In consultation'];
 const now = () => new Date().toLocaleString('sv-SE').replace(' ','T').slice(0,16);
 const readable = date => date.replace('T',' · ');
 
+// Populate the booking dropdown with real available slots returned by Flask.
 function fillSlots(slots) {
   const select = document.querySelector('#slots');
   select.replaceChildren(new Option(slots.length ? 'Choose a time' : 'No available slots', ''));
@@ -19,6 +23,7 @@ function fillSlots(slots) {
   }
   document.querySelector('#booking').scrollIntoView({behavior:'smooth',block:'center'});
 }
+// Doctor button: fetch available times from /api/slots and display them.
 document.querySelectorAll('.choose').forEach(button => button.onclick = async () => {
   button.disabled=true;
   document.querySelector('#selected-doctor').textContent='Loading available times…';
@@ -30,6 +35,7 @@ document.querySelectorAll('.choose').forEach(button => button.onclick = async ()
   } catch (error) { fillSlots([]); document.querySelector('#selected-doctor').textContent = error.message; }
   finally { button.disabled=false; }
 });
+// Smart booking form: send natural-language text to Flask and display Gemini-matched slots.
 document.querySelector('#smart')?.addEventListener('submit', async event => {
   event.preventDefault();
   const output = document.querySelector('#smart-result');
@@ -49,10 +55,12 @@ document.querySelector('#smart')?.addEventListener('submit', async event => {
   finally { button.disabled=false; }
 });
 
+// Add hidden form values, including the CSRF token, to generated forms.
 function hidden(form, name, value) {
   const input = document.createElement('input');
   input.type='hidden';input.name=name;input.value=value;form.append(input);
 }
+// Create a POST form for an allowed status change; ask for confirmation before cancellation.
 function statusButton(a, next) {
   const form=document.createElement('form');
   form.method='post';form.action='/appointment/'+a.id+'/status';
@@ -65,6 +73,7 @@ function statusButton(a, next) {
   form.append(button);
   return form;
 }
+// Rebuild the appointment table using textContent and add the allowed action buttons.
 function renderAppointments() {
   const tbody=document.querySelector('#appointments');
   tbody.replaceChildren();
@@ -84,6 +93,7 @@ function renderAppointments() {
     if (!cell.children.length) cell.textContent='—';
   }
 }
+// Recalculate the dashboard counters from the current appointment list.
 function updateStats() {
   const ongoing=appointments.filter(a=>active.includes(a.status));
   let numbers;
@@ -104,6 +114,7 @@ function updateStats() {
   ];
   document.querySelectorAll('[data-stat]').forEach((el,i)=>el.textContent=numbers[i]);
 }
+// Fetch the authorized appointment list and refresh the table and statistics without reloading.
 async function refresh() {
   try {
     const response=await fetch('/api/appointments');
@@ -112,6 +123,7 @@ async function refresh() {
     document.querySelector('#refresh-status').textContent='Updated just now · Auto-refresh every 8 seconds';
   } catch(error) {document.querySelector('#refresh-status').textContent='Could not refresh. Please try again.';}
 }
+// Refresh immediately and every eight seconds on authenticated dashboards.
 if (role) {
   refresh();setInterval(refresh,8000);
   document.querySelector('#refresh').onclick=refresh;
