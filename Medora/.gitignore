@@ -1,3 +1,4 @@
+# Ignore local environments, secrets, database files and generated caches.
 .venv/
 venv/
 __pycache__/

@@ -1,21 +1,26 @@
+{# Inherit the shared layout and use the current role to display the correct dashboard. #}
 {% extends 'base.html' %}
 {% block body %}
 {% set role=g.user.role %}
+<!-- Welcome message for the current user. -->
 <section class="banner" id="overview">
   <div class="banner-label">{{role|upper}} WORKSPACE · MEDORA</div>
   <h1>{{'Dr. ' if role=='doctor' else ''}}{{g.user.name}}, welcome back.</h1>
   <p>{{ {'patient':'Your next appointment is just a few clicks away.','doctor':'Your schedule, consultations and patient queue in one place.','assistant':'Coordinate visits and keep your clinic running smoothly.','admin':'A clearer view of your clinic and staff.'}[role] }}</p>
 </section>
+<!-- Display role-specific counters; JavaScript keeps them updated. -->
 <div class="grid stats">
 {% for title, value in stats %}
   <article class="stat-card"><div class="stat-symbol" aria-hidden="true">{{["▦","◷","✓"][loop.index0]}}</div><small>{{title}}</small><strong data-stat="{{loop.index0}}">{{value}}</strong><span class="stat-detail">{% if role=='patient' %}Your appointment records{% elif role=='doctor' %}Your patient schedule{% else %}Clinic overview{% endif %}</span></article>
 {% endfor %}
 </div>
 
+{# Only patients and booking staff see the doctor directory and booking tools. #}
 {% if role in ['patient','assistant','admin'] %}
 <section id="doctors">
   <div class="sectionhead"><div><small>CARE TEAM</small><h2>Find your specialist</h2></div><span class="subtle">30-minute consultations</span></div>
   <div class="grid doctors">
+    {# Create a card for each doctor, including the ID used to fetch available slots. #}
     {% for d in doctors %}
     <article class="doctor-card">
       <div class="doctor-top"><div class="avatar doctor-portrait">{% set portrait={'Sarah Haddad':'heart','Adam Khoury':'eye','Lina Saad':'care'}.get(d.name) %}{% if portrait %}<img src="{{url_for('static',filename='doctor-'+portrait+'.svg')}}" alt="Illustrated profile of Dr. {{d.name}}">{% else %}{{d.name[0]}}{% endif %}</div><span class="status-dot">Specialist</span></div>
@@ -26,11 +31,14 @@
     {% endfor %}
   </div>
 </section>
+<!-- Manual booking and Gemini-assisted search. -->
 <div class="two-col" id="booking-section">
   <article id="booking">
     <small>APPOINTMENT BOOKING</small><h2>Choose a time</h2><p id="selected-doctor">Select a doctor to see their availability.</p>
+    <!-- Send the selected slot and patient to Flask using POST. -->
     <form action="/book" method="post" id="booking-form">
       <input type="hidden" name="csrf" value="{{session.csrf}}">
+      {# Staff choose a patient; patients book for their own account. #}
       {% if role!='patient' %}
       <label>Patient<select name="patient" required>{% for p in patients %}<option value="{{p.id}}">{{p.name}}</option>{% endfor %}</select></label>
       {% endif %}
@@ -38,6 +46,7 @@
       <button class="wide">Confirm appointment →</button>
     </form>
   </article>
+  <!-- Natural-language search: JavaScript sends the prompt to the Flask Gemini route. -->
   <article class="smart-card">
     <small>✦ POWERED BY GEMINI</small><h2>Smart booking assistant</h2>
     <p>Tell us the specialty, day or time you prefer. We'll match your request with real available slots.</p>
@@ -48,22 +57,29 @@
 </div>
 {% endif %}
 
+<!-- Appointment table: JavaScript loads records and creates role-specific action buttons. -->
 <section id="appointments-section">
   <div class="sectionhead"><div><small>YOUR SCHEDULE</small><h2>{{'My appointments' if role=='patient' else 'Appointment desk'}}</h2></div><button class="secondary" id="refresh" type="button">Refresh ↻</button></div>
   <article class="tablewrap"><p id="refresh-status" role="status" class="subtle"></p>
     <table><thead><tr><th>Date & time</th><th>Doctor</th><th>Patient</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appointments"><tr><td colspan="5">Loading appointments…</td></tr></tbody></table>
   </article>
 </section>
+{# Doctors and authorized staff can add availability. #}
 {% if role in ['doctor','assistant','admin'] %}
 <article id="availability"><div class="sectionhead"><div><small>YOUR CALENDAR</small><h2>Add availability</h2></div></div>
+<!-- Submit a date and time to create a 30-minute appointment slot. -->
 <form class="inline-form" action="/availability" method="post"><input type="hidden" name="csrf" value="{{session.csrf}}">
 {% if role!='doctor' %}<label>Doctor<select name="doctor">{% for d in doctors %}<option value="{{d.id}}">{{d.name}}</option>{% endfor %}</select></label>{% endif %}
 <label>Date & time<input type="datetime-local" name="start" step="1800" required></label><button>Add 30-minute slot +</button></form></article>
 {% endif %}
+{# Only administrators see the staff creation form and directory. Flask enforces this too. #}
 {% if role=='admin' %}
 <article id="admin"><small>CLINIC ADMINISTRATION</small><h2>Manage your team</h2><div class="two-col">
+<!-- Admin form: create a doctor or assistant with account details. -->
 <div><h3>Create staff account</h3><form action="/staff" method="post"><input type="hidden" name="csrf" value="{{session.csrf}}"><label>Name<input name="name" required></label><label>Email<input name="email" type="email" required></label><label>Password<input name="password" type="password" minlength="10" required></label><label>Role<select name="role"><option value="doctor">Doctor</option><option value="assistant">Assistant</option></select></label><label>Specialty (doctors only)<input name="specialty"></label><button>Create account</button></form></div>
+<!-- List accounts and their roles for administrators. -->
 <div><h3>Team directory</h3>{% for u in staff %}<div class="staff-row"><div class="avatar small-avatar">{{u.name[0]}}</div><div><strong>{{u.name}}</strong><div class="subtle">{{u.role|title}}{% if u.specialty %} · {{u.specialty}}{% endif %}</div></div></div>{% endfor %}</div></div></article>
 {% endif %}
+<!-- Expose the current role to JavaScript for display decisions. -->
 <div id="role" data-role="{{role}}"></div>
 {% endblock %}

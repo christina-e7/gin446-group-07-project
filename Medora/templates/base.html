@@ -1,18 +1,22 @@
+<!-- Shared page template: common layout, navigation, stylesheet and JavaScript. -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Make the session CSRF token available to JavaScript. -->
 <meta name="csrf" content="{{session.csrf}}">
 <title>Medora | Clinic</title>
 <link rel="icon" type="image/svg+xml" href="{{url_for('static',filename='favicon.svg')}}">
 <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
 </head>
 <body class="{{'workspace' if g.user else 'public-page'}}">
+{# Show the workspace navigation only when a user is logged in. #}
 {% if g.user %}
 <aside class="sidebar">
 <a class="brand" href="/">✚ medora<span>.</span></a>
 <div class="sidebar-caption">WORKSPACE</div>
+<!-- Sidebar links depend on the user's role. -->
 <nav class="side-nav" aria-label="Workspace">
 <a class="nav-home" href="/dashboard"><span>⌂</span> Overview</a>
 {% if g.user.role in ['patient','assistant','admin'] %}<a href="/dashboard#doctors"><span>✚</span> Specialists</a><a href="/dashboard#booking-section"><span>✦</span> Book a visit</a>{% endif %}
@@ -20,7 +24,9 @@
 {% if g.user.role in ['doctor','assistant','admin'] %}<a href="/dashboard#availability"><span>◷</span> Availability</a>{% endif %}
 {% if g.user.role=='admin' %}<a href="/dashboard#admin"><span>◎</span> Team management</a>{% endif %}
 </nav>
+<!-- Display the current user's name and role. -->
 <div class="sidebar-bottom"><div class="profile"><div class="profile-icon">{{g.user.name[0]}}</div><div><strong>{{g.user.name}}</strong><small>{{g.user.role|title}}</small></div></div>
+<!-- Logout submits a protected POST request to Flask. -->
 <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{session.csrf}}"><button class="signout">Sign out ↗</button></form></div>
 </aside>
 {% else %}
@@ -28,8 +34,10 @@
 {% endif %}
 <div class="page-content">
 {% if g.user %}<div class="workspace-top"><span>Medora / {{g.user.role|title}} workspace</span><span class="workspace-tag"><i></i> Clinic portal</span></div>{% endif %}
+{# Display temporary messages and insert the content of each child template. #}
 <main>{% for m in get_flashed_messages() %}<div class="notice" role="status">{{m}}</div>{% endfor %}{% block body %}{% endblock %}</main>
 <footer>MEDORA · University demonstration · Fictional data only</footer>
 </div>
+<!-- Load JavaScript after the HTML is parsed. -->
 <script src="{{url_for('static',filename='app.js')}}" defer></script>
 </body></html>
