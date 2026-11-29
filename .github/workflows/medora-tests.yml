@@ -1,4 +1,6 @@
+# Run the project's automated checks on GitHub Actions.
 name: Medora tests
+# Start checks when a pull request changes Medora or its workflow.
 on:
   pull_request:
     paths:
@@ -7,6 +9,7 @@ on:
   push:
     branches:
       - medora-upgrade-dashboard-booking
+# Set up Python, install libraries, check syntax and run pytest.
 jobs:
   test:
     runs-on: ubuntu-latest
