@@ -1,4 +1,5 @@
-{# Reuse the base layout for both login and registration. #}
+{# Flask uses this same template for /login and /register.
+   The boolean variable 'register' decides which heading and fields to show. #}
 {% extends 'base.html' %}
 {% block body %}
 <!-- Two-column layout: clinic introduction and authentication form. -->
@@ -9,20 +10,25 @@
 <div class="story-graphic" aria-hidden="true"><div class="story-orbit orbit-one"></div><div class="story-orbit orbit-two"></div><div class="story-cross">✚</div></div>
 <div class="story-foot"><span>01 / Scheduling</span><span>02 / Connected care</span></div>
 </section>
-{# The register flag controls whether this page displays login or registration. #}
+{# {{ 'first' if register else 'second' }} is a Jinja conditional
+   expression: it shows 'first' for registration and 'second' for login. #}
 <section class="auth">
 <small>{{'PATIENT REGISTRATION' if register else 'YOUR PERSONAL WORKSPACE'}}</small>
 <h1>{{'Create your account' if register else 'Welcome back.'}}</h1>
 <p>{{'Start managing your care with Medora.' if register else 'Enter your details to continue to Medora.'}}</p>
-<!-- Submit credentials to the current Flask route. -->
+<!-- method=post sends form values to the current URL (/login or /register).
+     There is no action attribute, so the browser posts back to this page.
+     Flask validates the credentials and handles passwords; JS does not. -->
 <form method="post">
-<!-- Include the CSRF token to protect the form submission. -->
+<!-- csrf is a hidden form value checked by Flask to reject forged posts. -->
 <input type="hidden" name="csrf" value="{{session.csrf}}">
 {# Full name is required only when creating a patient account. #}
 {% if register %}<label for="full-name">Full name</label><input id="full-name" name="name" required maxlength="100" autocomplete="name">{% endif %}
 <!-- Email input uses browser validation; Flask validates it again on submission. -->
 <label for="email">Email address</label><input id="email" name="email" type="email" required autocomplete="username" placeholder="you@example.com">
-<!-- Password input hides the text; the Show button is handled by JavaScript. -->
+<!-- autocomplete helps password managers. The Show button is type=button
+     so it cannot accidentally submit the form. data-password points to
+     the input id that JavaScript toggles between type=password and text. -->
 <label for="password">Password</label><div class="password-wrap"><input id="password" name="password" type="password" required autocomplete="{{'new-password' if register else 'current-password'}}" {% if register %}minlength="10" maxlength="128"{% endif %} placeholder="Enter your password"><button class="toggle-password" type="button" data-password="password" aria-controls="password" aria-pressed="false">Show</button></div>
 <button class="wide">{{'Create account' if register else 'Sign in'}} →</button>
 </form>
