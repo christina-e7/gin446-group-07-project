@@ -1,9 +1,20 @@
 
 /* Medora refresh: straightforward, responsive styling with no extra frameworks. */
-/* Theme variables: reusable colors for the entire site. */
+/*
+1. GLOBAL COLOURS
+:root defines custom CSS variables that we reuse with var(--green).
+Changing one variable updates all matching components throughout the site.
+Example: color:var(--green) uses the same green for buttons and links.
+*/
 :root{--green:#126a61;--dark:#183d3a;--muted:#617b78;--edge:#dce9e6;--cream:#f4f9f7}
 *{box-sizing:border-box}
-/* Basic typography, page colors and spacing. */
+/*
+2. DEFAULT PAGE APPEARANCE
+body controls the page background, text colour and font.
+margin:0 removes the browser's default white gap around the page.
+max-width on main keeps lines readable on wide monitors.
+display:flex places items along a row; display:grid builds columns.
+*/
 body{margin:0;background:var(--cream);color:var(--dark);font:16px/1.55 system-ui,-apple-system,sans-serif}
 a{color:var(--green);text-decoration:none}
 header{background:#fff;border-bottom:1px solid var(--edge);padding:19px max(24px,6%);display:flex;justify-content:space-between;align-items:center;gap:20px}
@@ -14,30 +25,65 @@ h1{font-size:clamp(33px,4vw,54px);line-height:1.15;letter-spacing:-1.5px;margin:
 h2{font-size:25px;line-height:1.2;letter-spacing:-.7px;margin:8px 0 16px}
 h3{font-size:20px;margin:10px 0}p{color:var(--muted);margin:8px 0 18px}
 small,.banner-label{font-weight:750;color:#468c80;letter-spacing:1.3px;font-size:12px}
-/* Shared button appearance and hover/focus states. */
+/*
+3. BUTTONS AND ACCESSIBILITY
+button and .button share one appearance: one is an HTML <button>,
+the other is a link styled like a button.
+:hover is the mouse-over state; :focus-visible helps keyboard users.
+*/
 button,.button{font:inherit;font-weight:650;background:var(--green);color:#fff;padding:11px 17px;border:0;border-radius:10px;cursor:pointer;display:inline-block}
 .secondary{background:#e7f2ee;color:var(--green)}button:hover,.button:hover{filter:brightness(.94)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e3ad67;outline-offset:2px}
-/* Form labels and inputs. */
+/*
+4. FORMS
+Labels describe controls; input and select are the editable elements.
+width:100% makes them fill the parent; padding adds inside space;
+border-radius rounds corners. The Python backend validates the values.
+*/
 label{font-weight:650;display:block;font-size:14px;margin:13px 0}
 input,select{width:100%;padding:12px 13px;border:1px solid #bfd5cf;border-radius:10px;background:white;color:var(--dark);font:inherit;margin-top:6px}
-/* Card styling and grid layouts. */
+/*
+5. CARDS AND THE GRID
+article and .auth have the same white-card design.
+.grid uses CSS Grid with 3 equal columns. minmax(0,1fr) means each column
+can shrink safely and each gets one equal share of the available width.
+gap controls the space between cards.
+*/
 article,.auth{background:#fff;border:1px solid var(--edge);border-radius:19px;padding:24px;box-shadow:0 8px 24px #194e4110;margin-bottom:18px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-/* Dashboard welcome banner and statistic cards. */
+/*
+6. DASHBOARD HEADER AND STATISTICS
+.banner displays the green gradient welcome message.
+.stat-card strong is the large counter number changed by JavaScript.
+The HTML contains the values initially, then app.js refreshes them.
+*/
 .banner{padding:34px 38px;border-radius:24px;background:linear-gradient(110deg,#104a47,#258f7c);margin-bottom:20px}
 .banner h1{color:white}.banner p,.banner-label{color:#d0eee6}.banner p{margin-bottom:0}
 .stats{margin-bottom:35px}.stat-card{min-height:132px}.stat-card strong{display:block;font-size:38px;line-height:1.2;margin:10px 0}.stat-detail,.subtle{font-size:13px;color:#78928d}
 section{margin-bottom:30px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:16px}.sectionhead h2{margin-bottom:0}
-/* Specialist cards and doctor avatars. */
+/*
+7. DOCTORS
+Each doctor-card is a vertical Flexbox card so the button stays below
+the doctor description. .avatar holds an illustration or initial.
+*/
 .doctor-card{display:flex;flex-direction:column;align-items:flex-start}.doctor-card p{flex:1}.doctor-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:16px}
 .avatar{display:grid;place-items:center;width:62px;height:62px;background:#d4efe5;color:var(--green);border-radius:17px;font-size:27px;font-weight:800}
 .status-dot{font-size:12px;color:var(--green);background:#e8f8f1;border-radius:30px;padding:6px 10px}
-/* Booking and smart-search columns. */
+/*
+8. BOOKING AREA
+.two-col creates two columns: standard booking and smart booking.
+1.25fr 1fr means the first column gets 25% more share than the second.
+The media query below stacks them on narrow devices.
+*/
 .two-col{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}.smart-card{background:#f3fbf7}.privacy-note{font-size:12px}
 .wide{width:100%;margin-top:8px}
 .tablewrap{overflow-x:auto}
-/* Appointment table, actions and status colors. */
+/*
+9. APPOINTMENT TABLE
+border-collapse merges adjacent cell borders. overflow-x:auto on its
+container lets a narrow screen scroll sideways instead of breaking layout.
+.status-* colours visually distinguish progress stages; app.js adds classes.
+*/
 table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:14px 11px;border-bottom:1px solid var(--edge);white-space:nowrap}th{font-size:12px;text-transform:uppercase;color:#718f86;letter-spacing:1px}
 .action-cell{display:flex;flex-wrap:wrap;gap:5px}.action-cell form{margin:0}.small-button{padding:7px 10px;font-size:12px}
 .status{font-weight:700}.status-completed{color:#167b59}.status-cancelled{color:#a2554d}.status-waiting{color:#b06f19}
@@ -50,7 +96,12 @@ table{border-collapse:collapse;width:100%;text-align:left}td,th{padding:14px 11p
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:38px;align-items:center;padding:45px 0}.hero p{font-size:19px}.hero em{font-style:normal;color:#218b7f}
 .auth{max-width:470px;margin:45px auto}.auth h1{font-size:38px}
 footer{padding:26px;text-align:center;color:#6f8985;font-size:13px}
-/* Responsive rules adapt the layout to smaller screens. */
+/*
+10. RESPONSIVE DESIGN
+@media(max-width:800px) applies only when the screen is 800px or narrower.
+At that size the 3-column layout becomes one column.
+At 550px we reduce padding and stack the dashboard statistic cards.
+*/
 @media(max-width:800px){.grid,.two-col,.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats article{padding:14px}.stat-card strong{font-size:29px}.doctor-card{min-height:0}}
 @media(max-width:550px){header{padding:15px;align-items:flex-start}main{padding:18px 14px 45px}.banner{padding:23px}.stats{grid-template-columns:1fr}.stats article{min-height:0}.sectionhead{align-items:flex-start;flex-direction:column}}
 
@@ -58,9 +109,18 @@ footer{padding:26px;text-align:center;color:#6f8985;font-size:13px}
 :root{--green:#176e64;--dark:#193b38;--cream:#f5f7f4;--edge:#e0e8e1}
 html{scroll-behavior:smooth}
 body{font-size:15px}
-/* Signed-in workspace: sidebar beside the main content. */
+/*
+11. AUTHENTICATED WORKSPACE
+.workspace is a two-column grid: 236px sidebar + flexible content area.
+The parent <body> gets this class from Jinja only if g.user exists.
+*/
 .workspace{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
-/* Sticky navigation and user profile area. */
+/*
+12. SIDEBAR
+position:sticky; top:0 keeps the sidebar visible as the page scrolls.
+height:100vh makes it screen-height; overflow:auto allows scrolling
+inside the sidebar if there are many links.
+*/
 .sidebar{height:100vh;position:sticky;top:0;background:#153e39;color:#fff;padding:30px 20px 24px;display:flex;flex-direction:column;overflow:auto}
 .sidebar .brand{color:#fff;font-size:32px;margin:0 10px 45px}
 .sidebar-caption{font-size:10px;letter-spacing:2px;color:#a7c8bd;margin:0 12px 12px;font-weight:700}
@@ -94,11 +154,21 @@ input,select{display:block;min-height:44px;font-size:14px;appearance:auto}
 th{background:#f2f6f2;color:#526e65;font-size:11px}th:first-child{border-radius:8px 0 0 8px}th:last-child{border-radius:0 8px 8px 0}
 td{font-size:13px}.status-booked,.status-confirmed{color:#256b8b}.status-in-consultation{color:#8063a3}
 .smart-card{background:linear-gradient(145deg,#edf7f0,#fff);border-color:#bcdac7}
-/* Place the password visibility toggle inside the input area. */
+/*
+13. PASSWORD SHOW / HIDE BUTTON
+.password-wrap is position:relative, creating a positioning reference.
+.toggle-password is position:absolute, so it sits inside the field.
+JavaScript changes the input type; CSS only positions the button.
+*/
 .password-wrap{position:relative;display:block;margin-top:6px}
 .password-wrap input{margin-top:0;padding-right:72px;width:100%}
 .toggle-password{position:absolute;right:7px;top:50%;transform:translateY(-50%);margin:0!important;background:#edf4ef;color:#176e64;font-size:12px;padding:7px 10px;border-radius:7px;min-width:52px}
-/* Two-column authentication page. */
+/*
+14. LOGIN / REGISTRATION PAGE
+.auth-layout uses a two-column grid: the green story panel on the left,
+the form on the right. The Jinja template uses the same layout for both
+register and login.
+*/
 .auth-layout{display:grid;grid-template-columns:1fr 1fr;max-width:1000px;margin:30px auto 48px;background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 20px 70px #173e3820;border:1px solid var(--edge)}
 .auth-story{min-height:560px;background:linear-gradient(145deg,#153e39,#237e6b);margin:0;padding:38px;color:white;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
 .story-label{font-size:11px;letter-spacing:2px;font-weight:800;color:#c2e2d3}.auth-story h1{font-size:clamp(40px,5vw,66px);line-height:1.05;letter-spacing:-3px}
@@ -109,15 +179,31 @@ td{font-size:13px}.status-booked,.status-confirmed{color:#256b8b}.status-in-cons
 .auth-layout .auth{margin:0;max-width:none;border:0;box-shadow:none;padding:48px 42px;align-self:center}
 .auth-layout .auth h1{font-size:36px;letter-spacing:-1.4px}.auth label{margin:18px 0 5px}.auth input{margin:0}.auth .wide{margin-top:25px;min-height:48px}
 .auth-switch{font-size:13px;text-align:center;margin:24px 0 0}.auth-switch a{font-weight:750}
-/* Adjust workspace and authentication layout for tablets and phones. */
+/*
+15. RESPONSIVE WORKSPACE
+At 1000px the sidebar narrows; at 740px the sidebar becomes a horizontal
+navigation area and the login/registration panels stack vertically.
+The layout changes automatically based on browser width.
+*/
 @media(max-width:1000px){.workspace{grid-template-columns:195px minmax(0,1fr)}.sidebar{padding:24px 12px}.workspace main{padding:24px 20px}.stat-symbol{position:static;margin-bottom:8px}.stat-card{padding:14px}}
 @media(max-width:740px){.workspace{display:block}.sidebar{position:relative;height:auto;padding:17px}.sidebar .brand{margin:0 0 14px}.sidebar-caption{display:none}.side-nav{flex-direction:row;flex-wrap:wrap;gap:4px}.side-nav a{padding:8px;font-size:12px}.side-nav a span{font-size:15px}.sidebar-bottom{padding:8px 0 0;display:flex;gap:10px;align-items:center}.sidebar-bottom .profile{border:0;padding:0}.sidebar-bottom form{margin-left:auto}.workspace-top{padding:14px}.workspace main{padding:18px 14px}.auth-layout{grid-template-columns:1fr;margin:8px auto 24px}.auth-story{min-height:210px;padding:24px}.auth-story h1{font-size:38px;letter-spacing:-1px}.story-graphic,.story-foot{display:none}.auth-layout .auth{padding:30px 22px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
-/* Final presentation polish. */
+/*
+PRESENTATION TIP
+A CSS selector such as .sidebar targets class="sidebar" in HTML.
+#refresh-status targets id="refresh-status" instead.
+Properties inside { } tell the browser how the matched element should look.
+CSS does not store appointments, send requests or authenticate users.
+*/
 [hidden]{display:none!important}
 button:disabled{opacity:.55;cursor:not-allowed}
-/* Homepage illustration, calls to action and specialist cards. */
+/*
+16. PUBLIC HOMEPAGE
+.hero-actions aligns the two call-to-action links.
+.home-illustration holds an SVG, and .hero-float positions the small
+white card over that picture. .home-doctor styles the specialist cards.
+*/
 .home-hero{padding:42px 0 28px;gap:46px}
 .home-hero h1{font-size:clamp(44px,6vw,76px);letter-spacing:-3px}
 .eyebrow{display:inline-block;background:#e1efe6;color:#216c58;font-size:12px;font-weight:750;letter-spacing:1px;border-radius:30px;padding:9px 14px}
